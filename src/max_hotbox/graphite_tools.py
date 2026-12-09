@@ -220,6 +220,102 @@ def toggle_smoothing_group_bit(mask: int, group_1_to_32: int, enable: bool | Non
     return (mask | bit) if enable else (mask & ~bit)
 
 
+def compute_uv_island_smoothing_groups(
+    face_verts: dict[int, list[int]],
+    face_map_verts: dict[int, list[int]],
+) -> tuple[dict[int, int], int]:
+    """Compute smoothing group bitmasks from UV islands using seam detection + 32-color graph coloring.
+
+    Two faces sharing a geometric edge are in the same UV island (soft edge) iff they also
+    share the corresponding UV map vertex pair on that edge; otherwise the edge is a UV seam
+    (hard edge). Adjacent islands receive distinct smoothing group bits (1..32).
+    """
+    if not face_verts:
+        return {}, 0
+
+    geo_edge_uses: dict[tuple[int, int], list[tuple[int, tuple[int, int] | None]]] = {}
+    for fid, gverts in face_verts.items():
+        n = len(gverts)
+        if n < 2:
+            continue
+        mverts = face_map_verts.get(fid)
+        has_map = mverts is not None and len(mverts) == n
+        for i in range(n):
+            gv1 = int(gverts[i])
+            gv2 = int(gverts[(i + 1) % n])
+            if gv1 == gv2:
+                continue
+            if gv1 < gv2:
+                edge_key = (gv1, gv2)
+                uv_pair = (int(mverts[i]), int(mverts[(i + 1) % n])) if has_map else None
+            else:
+                edge_key = (gv2, gv1)
+                uv_pair = (int(mverts[(i + 1) % n]), int(mverts[i])) if has_map else None
+            geo_edge_uses.setdefault(edge_key, []).append((fid, uv_pair))
+
+    soft_adj: dict[int, set[int]] = {fid: set() for fid in face_verts}
+    seam_edges: list[tuple[int, int]] = []
+
+    for uses in geo_edge_uses.values():
+        if len(uses) != 2:
+            continue
+        (f1, uv1), (f2, uv2) = uses
+        if f1 == f2:
+            continue
+        if uv1 is not None and uv2 is not None and uv1 == uv2:
+            soft_adj[f1].add(f2)
+            soft_adj[f2].add(f1)
+        else:
+            seam_edges.append((f1, f2))
+
+    face_to_island: dict[int, int] = {}
+    islands: list[list[int]] = []
+    for start_f in sorted(face_verts.keys()):
+        if start_f in face_to_island:
+            continue
+        island_id = len(islands)
+        comp: list[int] = []
+        queue: deque[int] = deque([start_f])
+        face_to_island[start_f] = island_id
+        while queue:
+            cur = queue.popleft()
+            comp.append(cur)
+            for nb in soft_adj.get(cur, ()):
+                if nb not in face_to_island:
+                    face_to_island[nb] = island_id
+                    queue.append(nb)
+        islands.append(comp)
+
+    island_adj: list[set[int]] = [set() for _ in range(len(islands))]
+    for f1, f2 in seam_edges:
+        i1 = face_to_island.get(f1)
+        i2 = face_to_island.get(f2)
+        if i1 is not None and i2 is not None and i1 != i2:
+            island_adj[i1].add(i2)
+            island_adj[i2].add(i1)
+
+    island_color: list[int] = [-1] * len(islands)
+    order = sorted(range(len(islands)), key=lambda idx: len(island_adj[idx]), reverse=True)
+    for iid in order:
+        used_colors = {island_color[nb] for nb in island_adj[iid] if island_color[nb] >= 0}
+        chosen = -1
+        for c in range(32):
+            if c not in used_colors:
+                chosen = c
+                break
+        if chosen < 0:
+            chosen = iid % 32
+        island_color[iid] = chosen
+
+    sg_by_face: dict[int, int] = {}
+    for iid, comp in enumerate(islands):
+        mask = 1 << island_color[iid]
+        for fid in comp:
+            sg_by_face[fid] = mask
+
+    return sg_by_face, len(islands)
+
+
 # ------------------------------------------- Persistent In-Memory Tool Params
 
 
@@ -1430,7 +1526,8 @@ def open_smoothing_groups_panel() -> None:
         for fid in sel_faces:
             old_m = int(rt.polyop.getFaceSmoothGroup(node, fid))
             new_m = toggle_smoothing_group_bit(old_m, group_idx, enable=checked)
-            rt.polyop.setFaceSmoothGroup(node, fid, new_m, False)
+            signed_m = new_m - 0x100000000 if new_m >= 0x80000000 else new_m
+            rt.polyop.setFaceSmoothGroup(node, fid, signed_m, add=False)
         rt.redrawViews()
 
     for g in range(1, 33):
@@ -1470,7 +1567,7 @@ def open_smoothing_groups_panel() -> None:
             except Exception:
                 sel_faces = _get_poly_selection(rt, node, 4)
                 if sel_faces:
-                    rt.polyop.setFaceSmoothGroup(node, _to_bitarray(rt, sel_faces), 0, False)
+                    rt.polyop.setFaceSmoothGroup(node, _to_bitarray(rt, sel_faces), 0, add=False)
                     rt.redrawViews()
         else:
             try:
@@ -1594,3 +1691,88 @@ def open_angle_select_panel(mode: str = "hard_edges") -> None:
 
     apply_preview()
     _show_single_panel(dlg)
+
+
+# ------------------------------------------- Auto Smooth by UV Seams (v0.1.6)
+
+
+def run_autosmooth_by_uv(map_channel: int = 1) -> int:
+    """Assign smoothing groups to selected Editable Poly object(s) from UV islands (soft inside, hard on seams)."""
+    rt = _get_rt()
+    try:
+        sel_count = int(rt.selection.count)
+    except Exception:
+        sel_count = 0
+
+    if sel_count == 0:
+        rt.pushPrompt("MaxHotbox 按 UV 自动平滑: 请先选择一个可编辑多边形 (Editable Poly) 对象")
+        return 0
+
+    processed_objs = 0
+    total_islands = 0
+
+    for idx in range(sel_count):
+        node = rt.selection[idx]
+        try:
+            cls_name = str(rt.classOf(node)).lower()
+        except Exception:
+            continue
+        if cls_name not in ("editable_poly", "polymeshobject"):
+            continue
+        try:
+            if not bool(rt.polyop.getMapSupport(node, map_channel)):
+                continue
+            num_faces = int(rt.polyop.getNumFaces(node))
+            if num_faces < 1:
+                continue
+        except Exception:
+            continue
+
+        face_verts: dict[int, list[int]] = {}
+        face_map_verts: dict[int, list[int]] = {}
+        for fid in range(1, num_faces + 1):
+            if _is_dead(rt, node, 4, fid):
+                continue
+            gv = rt.polyop.getFaceVerts(node, fid)
+            mv = rt.polyop.getMapFace(node, map_channel, fid)
+            if gv is None:
+                continue
+            face_verts[fid] = [int(v) for v in gv]
+            if mv is not None:
+                face_map_verts[fid] = [int(v) for v in mv]
+
+        if not face_verts:
+            continue
+
+        sg_by_face, island_count = compute_uv_island_smoothing_groups(face_verts, face_map_verts)
+        groups: dict[int, list[int]] = {}
+        for fid, mask in sg_by_face.items():
+            groups.setdefault(mask, []).append(fid)
+
+        handle = int(node.inode.handle)
+        all_lit = _format_bitarray_literal(list(face_verts.keys()))
+        stmts = [
+            f"local n = maxOps.getNodeByHandle {handle}",
+            "if n != undefined do (",
+            f"polyop.setFaceSmoothGroup n {all_lit} 0 add:false",
+        ]
+        for mask, fids in groups.items():
+            signed_mask = mask - 0x100000000 if mask >= 0x80000000 else mask
+            lit = _format_bitarray_literal(fids)
+            stmts.append(f"polyop.setFaceSmoothGroup n {lit} {signed_mask} add:false")
+        stmts.append("update n)")
+        mxs_body = "; ".join(stmts)
+        rt.execute(f'(undo "MaxHotbox: Auto Smooth by UV" on ({mxs_body}))')
+        processed_objs += 1
+        total_islands += island_count
+
+    if processed_objs == 0:
+        rt.pushPrompt("MaxHotbox 按 UV 自动平滑: 未找到带 UV 通道 1 的 Editable Poly 对象")
+        return 0
+
+    try:
+        rt.completeRedraw()
+    except Exception:
+        rt.redrawViews()
+    rt.pushPrompt(f"MaxHotbox 按 UV 自动平滑完成: {processed_objs} 个对象，共 {total_islands} 个 UV 岛")
+    return total_islands

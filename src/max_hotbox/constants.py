@@ -4,13 +4,13 @@ from __future__ import annotations
 
 PLUGIN_NAME = "MaxHotbox"
 PLUGIN_DISPLAY_NAME = "MaxHotbox"
-PLUGIN_VERSION = "0.1.5"
+PLUGIN_VERSION = "0.1.6"
 TARGET_MAX_VERSION = 2026
 SUPPORTED_MAX_VERSIONS: tuple[int, ...] = (2026, 2027)
 TARGET_MAX_VERSION_MIN = 2026
 TARGET_MAX_VERSION_MAX = 2027
 GITHUB_REPO = "OMEN111111/3dsmax-hotbox"
-CONFIG_SCHEMA_VERSION = 5
+CONFIG_SCHEMA_VERSION = 6
 
 # Subclass ID used with comctl32.SetWindowSubclass (unique 32-bit magic id)
 SUBCLASS_ID = 0x4D484258  # 'MHBX'

@@ -48,7 +48,12 @@ class RadialSessionState:
     def current_submenu_key(self) -> str | None:
         item = self.selected_item()
         if item is not None and item.command_type == "submenu" and item.submenu_id:
-            return f"{self.profile.profile_id}:{self.hit.direction}:{item.submenu_id}"
+            slot_key = (
+                self.hit.direction
+                if self.hit.kind == "direction" and self.hit.direction
+                else f"extra_{self.hit.extra_index}"
+            )
+            return f"{self.profile.profile_id}:{slot_key}:{item.submenu_id}"
         return None
 
     def selected_item(self) -> MenuItem | None:
@@ -249,11 +254,16 @@ class HotboxStateMachine:
 
         # Anchor submenu cleanly at the cursor (just like Maya's hierarchical marking menu)
         origin = new_origin or self._radial.cursor
+        slot_key = (
+            self._radial.hit.direction
+            if self._radial.hit.kind == "direction" and self._radial.hit.direction
+            else f"extra_{self._radial.hit.extra_index}"
+        )
         self._radial.profile_stack.append(
             RadialHistoryEntry(
                 profile=self._radial.profile,
                 origin=self._radial.origin,
-                entered_direction=self._radial.hit.direction,
+                entered_direction=slot_key,
                 entered_submenu_id=item.submenu_id,
             )
         )

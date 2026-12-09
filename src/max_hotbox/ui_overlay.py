@@ -293,6 +293,11 @@ class RadialMenuOverlay(QtWidgets.QWidget):
             for idx, (item, geom) in enumerate(zip(extras, state.extra_geoms)):
                 is_selected = state.hit.kind == "extra" and state.hit.extra_index == idx
                 is_opt_hover = is_selected and state.hit.is_option_box
+                dwell = (
+                    self._submenu_dwell_progress
+                    if (is_selected and item.command_type == "submenu")
+                    else 0.0
+                )
                 self._draw_item_button(
                     painter=painter,
                     geom=geom,
@@ -302,7 +307,7 @@ class RadialMenuOverlay(QtWidgets.QWidget):
                     palette=palette,
                     bg_alpha=bg_alpha,
                     scale=scale,
-                    dwell_progress=0.0,
+                    dwell_progress=dwell,
                 )
 
         painter.end()

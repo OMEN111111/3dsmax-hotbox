@@ -2,6 +2,25 @@
 
 All notable changes to **MaxHotbox** will be documented in this file.
 
+## [0.1.6] - 2026-12-09 (Beta Update)
+
+### Added
+- **操控中心 (`Transform Center`) 全面增强与多入口直达**：
+  - 将 `操控中心`（**使用轴点中心** / **使用选择中心** / **使用变换坐标中心**）升级为独立一级功能面板，并集成 **使用工作轴 (`Use Working Pivot`)**、**编辑工作轴 (`Edit Working Pivot`)**、**重置工作轴** 与 **参考坐标系** 联动。
+  - 新增支持**底部扩展列表 (`extra_items`) 悬停展开二级子菜单 (`▸`)** 与防回弹锁定，现在在普通 **右键 (`RMB`)**、`Ctrl+Shift+右键`、`Shift+右键 -> 枢轴与操控中心` 及 **五区全局热盒南区** 均可一步直达操控中心。
+- **深度整合 3ds Max 常用 Alt / Shift / Ctrl 四元菜单命令（按工作流归类重构，不照搬，跳过 Alt 设置区）**：
+  - **参考坐标系子菜单 (`submenu_coordsys`，整合自 Alt · 坐标)**：覆盖全部 8+1 坐标系——局部 (`Local`)、局部对齐 (`Local Aligned`)、世界 (`World`)、父对象 (`Parent`)、视图 (`View`)、屏幕 (`Screen`)、工作轴 (`Working`)、万向节 (`Gimbal`) 及栅格 (`Grid`)。
+  - **冻结变换与姿势子菜单 (`submenu_transform_freeze`，整合自 Alt · 变换与姿势)**：新增 **变换归零 (`Transform to Zero`)**、**旋转归零 (`Rotation to Zero`)**、**冻结变换 (`Freeze Transform`)**、**冻结旋转 (`Freeze Rotation`)**，以及 **设置/采用蒙皮姿势 (`Skin Pose`)** 与 **设置/采用首选角度 (`Pref Angles`)**。
+  - **对齐与测量子菜单 (`submenu_align`，整合自 Shift · 对齐)**：新增 **对齐 (`Align...`)**、**法线对齐 (`Normal Align...`)**、**对齐到视图 (`Align to View`)**、**对齐摄影机 (`Align Camera`)**、**放置高光 (`Place Highlight`)** 及 **两点测距 (`Measure Distance`)**。
+  - **捕捉与切换子菜单 (`submenu_snap`，整合自 Shift · 捕捉切换)**：整合对象捕捉开关 (`S`)、角度捕捉 (`A`)、**栅格点 / 轴心 / 顶点 / 端点 / 中点 / 边或线段 / 面** 捕捉切换、捕捉轴约束、捕捉到冻结对象与栅格和捕捉设置。
+  - **FFD 自由变形子菜单 (`submenu_modifiers_ffd`) 与变形/拓扑扩展（整合自 Ctrl · 变形与常用修改器）**：将 `FFD 2x2x2 / 3x3x3 / 4x4x4` 与新增的 **`FFD 圆柱 (FFDCyl)`**、**`FFD 长方体 (FFDBox)`**、**`FFD 选择 (FFD Select)`** 收纳为独立 FFD 子菜单；新增 **`一致 (Conform)`**、**`路径变形 (PathDeform)`**、**`曲面变形 (SurfDeform)`**、**`变形器 (Morpher)`** 与 **`折缝 (Crease)`** 修改器。
+  - **UV 工具全面升级（整合自 Ctrl · UV）**：新增内置高速 Python 算法 **`按 UV 自动平滑 (Auto Smooth by UV)`**（按 UV 接缝自动划分 UV 岛并采用 32 色图着色分配硬边/软边平滑组，支持撤销、零外部脚本依赖）、**`按平滑组展平 UV (Flatten by Smoothing Groups)`**、**`UV 松弛 (Unwrap Relax [□])`** 及 **`RizomUV 桥接 (RizomUV Bridge)`**（自动兼容已安装插件与无插件安全提示）。
+  - **样条线、骨骼与对象操作补齐（整合自 Ctrl · 样条线/创建）**：新增 **`优化样条线 (Optimize Spline)`**、样条内部 **`创建线 (Create Line)`**、**`CS 骨骼 (Biped)`**、多边形 **`插入顶点 (Insert Vertex)`**、**`冻结未选对象 (Freeze Unselected)`** 与 **`对象属性 (Object Properties...)`**。
+
+### Changed
+- 升级配置结构至 `CONFIG_SCHEMA_VERSION = 6`，既有用户更新后自动获得完整新菜单并保留全部个性化设置（主题、半径、透明度、热键与触发开关）。
+- 重构 `Ctrl+Shift+右键` 为统一变换中枢（坐标系 ▸ / 操控中心 ▸ / 对齐工具 ▸ / 捕捉与切换 ▸ / 仅影响轴 / 冻结变换与姿势 ▸ / 枢轴工具 ▸ / 重置变换），操作层级更清晰、无功能堆叠。
+
 ## [0.1.5] - 2026-11-24 (Beta Update)
 
 ### Added

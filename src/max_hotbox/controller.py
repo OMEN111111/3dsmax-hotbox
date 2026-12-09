@@ -84,6 +84,7 @@ class MaxHotboxController(QtCore.QObject):
                 "graphite_select_similar_settings": graphite_tools.open_select_similar_panel,
                 "poly_autosmooth_settings": graphite_tools.open_smoothing_groups_panel,
                 "spline_divide_settings": graphite_tools.open_spline_divide_panel,
+                "uv_autosmooth_by_uv": graphite_tools.run_autosmooth_by_uv,
             },
         )
 

@@ -38,13 +38,26 @@ BUILTIN_COMMAND_CATALOG: dict[str, str] = {
     "mod_uvw_add": "添加 UVW Mapping Add 添加UV通道修改器",
     "mod_projection": "添加 Projection 烘焙投影修改器",
     "mod_mapscaler": "添加 MapScaler 贴图缩放修改器",
+    "uv_autosmooth_by_uv": "按 UV 接缝自动分配平滑组 (Auto Smooth by UV)",
+    "uv_flatten_by_sg": "按平滑组展平 UV (Flatten by Smoothing Groups)",
+    "uv_unwrap_relax": "UV 展开松弛 (Unwrap UVW Relax)",
+    "uv_unwrap_relax_settings": "UV 展开松弛参数面板 (Unwrap Relax Dialog)",
+    "uv_rizomuv_bridge": "启动 RizomUV Bridge 桥接工具 (需已安装插件)",
     "mod_extrude": "添加 Extrude 挤出修改器",
     "mod_chamfer": "添加 Chamfer 切角修改器",
+    "mod_crease": "添加 Crease 折缝修改器",
     "mod_weighted_normals": "添加 Weighted Normals 加权法线修改器",
     "mod_edit_normals": "添加 Edit Normals 编辑法线修改器",
     "mod_ffd2": "添加 FFD 2x2x2 自由变形修改器",
     "mod_ffd3": "添加 FFD 3x3x3 自由变形修改器",
     "mod_ffd4": "添加 FFD 4x4x4 自由变形修改器",
+    "mod_ffd_cyl": "添加 FFD 圆柱自由变形修改器 (FFDCyl)",
+    "mod_ffd_box": "添加 FFD 长方体自由变形修改器 (FFDBox)",
+    "mod_ffd_select": "添加 FFD 选择修改器 (FFD Select)",
+    "mod_conform": "添加 Conform 一致贴合修改器",
+    "mod_path_deform": "添加 PathDeform 路径变形修改器",
+    "mod_surf_deform": "添加 SurfDeform 曲面变形修改器",
+    "mod_morpher": "添加 Morpher 变形器修改器",
     "mod_bend": "添加 Bend 弯曲修改器",
     "mod_twist": "添加 Twist 扭曲修改器",
     "mod_taper": "添加 Taper 锥化修改器",
@@ -70,6 +83,7 @@ BUILTIN_COMMAND_CATALOG: dict[str, str] = {
     "mod_mirror": "添加 Mirror 镜像修改器",
     # Spline Modifiers (样条线修改器)
     "mod_normalize_spline": "添加 Normalize Spline 规格化样条线修改器",
+    "mod_optimize_spline": "添加 Optimize Spline 优化样条线修改器",
     "mod_edit_spline": "添加 Edit Spline 编辑样条线修改器",
     "mod_bevel": "添加 Bevel 倒角修改器",
     "mod_bevel_profile": "添加 Bevel Profile 倒角剖面修改器",
@@ -142,6 +156,7 @@ BUILTIN_COMMAND_CATALOG: dict[str, str] = {
     "poly_flip": "翻转法线 (Flip Normals)",
     "poly_attach": "附加对象 (Attach)",
     "poly_cut": "切割工具 (Cut)",
+    "poly_insert_vertex": "插入顶点模式 (Insert Vertex)",
     "poly_quickslice": "快速切片 (QuickSlice)",
     "poly_slice_plane": "切片平面 (Slice Plane)",
     "poly_make_planar": "最佳平面化 (Make Planar)",
@@ -168,6 +183,7 @@ BUILTIN_COMMAND_CATALOG: dict[str, str] = {
     # Spline operations (样条线三层级完整工具)
     "spline_refine": "样条: 优化加点 (Refine)",
     "spline_insert": "样条: 插入顶点 (Insert)",
+    "spline_create_line": "样条: 创建线 (Create Line)",
     "spline_weld": "样条: 焊接顶点 (Weld)",
     "spline_fuse": "样条: 融合顶点 (Fuse)",
     "spline_break": "样条: 断开顶点 (Break)",
@@ -203,24 +219,58 @@ BUILTIN_COMMAND_CATALOG: dict[str, str] = {
     "hide_unselected": "隐藏未选对象 (Hide Unselected)",
     "unhide_all": "全部取消隐藏 (Unhide All)",
     "freeze_selected": "冻结选中对象 (Freeze Selected)",
+    "freeze_unselected": "冻结未选对象 (Freeze Unselected)",
     "unfreeze_all": "全部解冻 (Unfreeze All)",
     "toggle_xray": "切换半透明 X-Ray (Alt+X)",
     "toggle_backface_cull": "切换背面消隐 (Backface Cull)",
-    # Transform & Pivot
+    "object_properties": "对象属性 (Object Properties)",
+    "tool_measure_distance": "两点测量距离 (Measure Distance)",
+    # Transform, Coordinates, Transform Center, Align, Snap & Pose
     "center_pivot": "轴居中到对象 (Center Pivot)",
     "pivot_to_bottom": "轴对齐到底部中心 (Pivot to Bottom)",
     "pivot_to_origin": "轴归零世界原点 (Pivot to World Origin)",
     "reset_xform": "重置变换并塌陷 (Reset XForm)",
     "toggle_pivot_only": "切换仅影响轴 (Affect Pivot Only)",
-    "coordsys_local": "局部坐标系 (Local CoordSys)",
-    "coordsys_world": "世界坐标系 (World CoordSys)",
-    "coordsys_view": "视图坐标系 (View CoordSys)",
-    "coordsys_gimbal": "万向节坐标系 (Gimbal CoordSys)",
-    "gizmo_center_pivot": "变换中心: 使用轴点中心 (Use Pivot Point Center)",
-    "gizmo_center_selection": "变换中心: 使用选择中心 (Use Selection Center)",
-    "gizmo_center_transform": "变换中心: 使用变换坐标中心 (Use Transform Coord Center)",
-    "toggle_snap": "切换捕捉 (Snap Toggle)",
-    "toggle_angle_snap": "切换角度捕捉 (Angle Snap Toggle)",
+    "working_pivot_use": "操控中心: 切换使用工作轴 (Use Working Pivot)",
+    "working_pivot_edit": "操控中心: 切换编辑工作轴 (Edit Working Pivot)",
+    "working_pivot_reset": "操控中心: 重置工作轴 (Reset Working Pivot)",
+    "coordsys_local": "坐标系: 局部 (Local)",
+    "coordsys_local_aligned": "坐标系: 局部对齐 (Local Aligned)",
+    "coordsys_world": "坐标系: 世界 (World)",
+    "coordsys_parent": "坐标系: 父对象 (Parent)",
+    "coordsys_view": "坐标系: 视图 (View)",
+    "coordsys_screen": "坐标系: 屏幕 (Screen)",
+    "coordsys_working": "坐标系: 工作轴 (Working Pivot)",
+    "coordsys_gimbal": "坐标系: 万向节 (Gimbal)",
+    "coordsys_grid": "坐标系: 栅格 (Grid)",
+    "gizmo_center_pivot": "操控中心: 使用轴点中心 (Use Pivot Point Center)",
+    "gizmo_center_selection": "操控中心: 使用选择中心 (Use Selection Center)",
+    "gizmo_center_transform": "操控中心: 使用变换坐标中心 (Use Transform Coord Center)",
+    "transform_to_zero": "变换归零 (Transform to Zero)",
+    "rotation_to_zero": "旋转归零 (Rotation to Zero)",
+    "freeze_transform": "冻结变换 (Freeze Transform)",
+    "freeze_rotation": "冻结旋转 (Freeze Rotation)",
+    "pose_set_pref_angles": "姿势: 设置首选角度 (Set Pref Angles)",
+    "pose_assume_pref_angles": "姿势: 采用首选角度 (Assume Pref Angles)",
+    "pose_set_skin_pose": "姿势: 设置蒙皮姿势 (Set as Skin Pose)",
+    "pose_assume_skin_pose": "姿势: 采用蒙皮姿势 (Assume Skin Pose)",
+    "align_tool": "对齐工具 (Align...)",
+    "align_normal": "法线对齐 (Normal Align...)",
+    "align_place_highlight": "放置高光 (Place Highlight)",
+    "align_camera": "对齐摄影机 (Align Camera)",
+    "align_to_view": "子对象对齐到视图 (Align to View)",
+    "toggle_snap": "切换对象捕捉 (Snap Toggle / S)",
+    "toggle_angle_snap": "切换角度捕捉 (Angle Snap Toggle / A)",
+    "snap_toggle_grid": "捕捉切换: 栅格点 (Grid Points)",
+    "snap_toggle_pivot": "捕捉切换: 轴心 (Pivot)",
+    "snap_toggle_vertex": "捕捉切换: 顶点 (Vertex)",
+    "snap_toggle_endpoint": "捕捉切换: 端点 (Endpoint)",
+    "snap_toggle_midpoint": "捕捉切换: 中点 (Midpoint)",
+    "snap_toggle_edge": "捕捉切换: 边/线段 (Edge/Segment)",
+    "snap_toggle_face": "捕捉切换: 面 (Face)",
+    "snap_toggle_axis_constraints": "捕捉选项: 启用轴约束 (Axis Constraints)",
+    "snap_toggle_frozen": "捕捉选项: 捕捉到冻结对象 (Snap Frozen)",
+    "snap_grid_settings": "栅格和捕捉设置对话框 (Grid & Snap Settings)",
     "tool_move": "移动工具 (Select and Move)",
     "tool_rotate": "旋转工具 (Select and Rotate)",
     "tool_scale": "缩放工具 (Select and Scale)",
@@ -279,6 +329,7 @@ BUILTIN_COMMAND_CATALOG: dict[str, str] = {
     "create_point_helper": "创建辅助点 (Point Helper)",
     "create_dummy_helper": "创建虚拟体 (Dummy Helper)",
     "create_grid_helper": "创建辅助栅格 (Grid Helper)",
+    "create_biped": "交互创建 CS 骨骼 (Biped)",
     # Plugin UI actions
     "open_settings": "打开 MaxHotbox 设置与菜单编辑器",
     "open_full_hotbox": "打开五区全局热盒 (Full Hotbox)",
@@ -400,6 +451,33 @@ _BUILTIN_MAXSCRIPTS: dict[str, str] = {
         '(undo "MaxHotbox: MapScaler" on ('
         "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; try (modPanel.addModToSelection (MapScaler()) ui:on) catch (for o in selection do addModifier o (MapScaler())))))"
     ),
+    "uv_flatten_by_sg": (
+        '(undo "MaxHotbox: Flatten UV by SG" on ('
+        "if selection.count > 0 do ("
+        "setCommandPanelTaskMode #modify;"
+        "local cur = modPanel.getCurrentObject();"
+        "if classOf cur != Unwrap_UVW do (subObjectLevel = 0; modPanel.addModToSelection (Unwrap_UVW()) ui:on; cur = modPanel.getCurrentObject());"
+        "if classOf cur == Unwrap_UVW do ("
+        "try (cur.flattenMapBySmoothingGroup true false 0.02) "
+        'catch (try (actionMan.executeAction 2077580866 "45320") catch ())))))'
+    ),
+    "uv_unwrap_relax": (
+        "(local cur = modPanel.getCurrentObject();"
+        'if classOf cur == Unwrap_UVW then (actionMan.executeAction 2077580866 "40135") '
+        'else (pushPrompt "MaxHotbox: 请先选中 Unwrap UVW 修改器后再执行 UV 松弛"))'
+    ),
+    "uv_unwrap_relax_settings": (
+        "(local cur = modPanel.getCurrentObject();"
+        'if classOf cur == Unwrap_UVW then (actionMan.executeAction 2077580866 "40136") '
+        'else (pushPrompt "MaxHotbox: 请先选中 Unwrap UVW 修改器后再打开 UV 松弛面板"))'
+    ),
+    "uv_rizomuv_bridge": (
+        "(local ok = false;"
+        'try (macros.run "Titus_Scripts" "RizomuvBridge"; ok = true) catch (ok = false);'
+        "if ok != true do ("
+        'local p = (getDir #userScripts) + "\\RizomuvBridge\\RizomuvBridge.mse";'
+        'if (doesFileExist p) then (fileIn p) else (pushPrompt "MaxHotbox: 未检测到 RizomUV Bridge 插件")))'
+    ),
     "mod_extrude": (
         '(undo "MaxHotbox: Add Extrude" on ('
         "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; try (modPanel.addModToSelection (Extrude amount:10.0) ui:on) catch (for o in selection do addModifier o (Extrude amount:10.0)))))"
@@ -407,6 +485,15 @@ _BUILTIN_MAXSCRIPTS: dict[str, str] = {
     "mod_chamfer": (
         '(undo "MaxHotbox: Add Chamfer" on ('
         "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; try (modPanel.addModToSelection (Chamfer amount:1.0 segments:2) ui:on) catch (for o in selection do addModifier o (Chamfer amount:1.0 segments:2)))))"
+    ),
+    "mod_crease": (
+        '(undo "MaxHotbox: Add Crease" on ('
+        "if selection.count > 0 do ("
+        "subObjectLevel = 0; setCommandPanelTaskMode #modify;"
+        "local m = undefined;"
+        "try (m = Crease()) catch ();"
+        "if m == undefined do try (m = CreaseMod()) catch ();"
+        "if m != undefined do (try (modPanel.addModToSelection m ui:on) catch (for o in selection do addModifier o (copy m))))))"
     ),
     "mod_weighted_normals": (
         '(undo "MaxHotbox: Add Weighted Normals" on ('
@@ -427,6 +514,38 @@ _BUILTIN_MAXSCRIPTS: dict[str, str] = {
     "mod_ffd4": (
         '(undo "MaxHotbox: Add FFD 4x4x4" on ('
         "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; modPanel.addModToSelection (FFD_4x4x4()) ui:on)))"
+    ),
+    "mod_ffd_cyl": (
+        '(undo "MaxHotbox: Add FFDCyl" on ('
+        "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; modPanel.addModToSelection (FFDCyl()) ui:on)))"
+    ),
+    "mod_ffd_box": (
+        '(undo "MaxHotbox: Add FFDBox" on ('
+        "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; modPanel.addModToSelection (FFDBox()) ui:on)))"
+    ),
+    "mod_ffd_select": (
+        '(undo "MaxHotbox: Add FFD Select" on ('
+        "if selection.count > 0 do ("
+        "subObjectLevel = 0; setCommandPanelTaskMode #modify;"
+        "local m = FFD_Select();"
+        "if (validModifier selection[1] m) then (try (modPanel.addModToSelection m ui:on) catch ()) "
+        'else (pushPrompt "MaxHotbox: FFD Select 仅适用于 FFD 晶格/自由变形对象"))))'
+    ),
+    "mod_conform": (
+        '(undo "MaxHotbox: Add Conform" on ('
+        "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; try (modPanel.addModToSelection (ConformModifier()) ui:on) catch ())))"
+    ),
+    "mod_path_deform": (
+        '(undo "MaxHotbox: Add PathDeform" on ('
+        "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; try (modPanel.addModToSelection (PathDeform()) ui:on) catch ())))"
+    ),
+    "mod_surf_deform": (
+        '(undo "MaxHotbox: Add SurfDeform" on ('
+        "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; try (modPanel.addModToSelection (SurfDeform()) ui:on) catch ())))"
+    ),
+    "mod_morpher": (
+        '(undo "MaxHotbox: Add Morpher" on ('
+        "if selection.count > 0 do (subObjectLevel = 0; setCommandPanelTaskMode #modify; try (modPanel.addModToSelection (Morpher()) ui:on) catch ())))"
     ),
     "mod_bend": (
         '(undo "MaxHotbox: Add Bend" on ('
@@ -530,6 +649,13 @@ _BUILTIN_MAXSCRIPTS: dict[str, str] = {
         "if m == undefined do try (m = Normalize_Spl()) catch ();"
         "if m == undefined do try (m = Normalize_Spline()) catch ();"
         "if m != undefined do (try (modPanel.addModToSelection m ui:on) catch (for o in selection do addModifier o (copy m))))))"
+    ),
+    "mod_optimize_spline": (
+        '(undo "MaxHotbox: Optimize Spline" on ('
+        "if selection.count > 0 do ("
+        "subObjectLevel = 0; setCommandPanelTaskMode #modify;"
+        "try (modPanel.addModToSelection (Optimize_Spline()) ui:on) "
+        "catch (for o in selection do addModifier o (Optimize_Spline())))))"
     ),
     "mod_edit_spline": (
         '(undo "MaxHotbox: Edit Spline" on ('
@@ -801,6 +927,12 @@ _BUILTIN_MAXSCRIPTS: dict[str, str] = {
         "else (local cutSym = if subObjectLevel == 1 then #CutVertex else if (subObjectLevel == 2 or subObjectLevel == 3) then #CutEdge else #CutFace; cur.ToggleCommandMode cutSym));"
         "if classOf cur == Edit_Poly do (cur.ToggleCommandMode #Cut))"
     ),
+    "poly_insert_vertex": (
+        "(local cur = modPanel.getCurrentObject();"
+        "if classOf cur == Editable_Poly or classOf cur == Edit_Poly do ("
+        "local sym = if (subObjectLevel == 2 or subObjectLevel == 3) then #InsertVertexEdge else #InsertVertexFace;"
+        'try (cur.ToggleCommandMode sym) catch (try (cur.ToggleCommandMode #InsertVertex) catch (actionMan.executeAction 369982487 "40016"))))'
+    ),
     "poly_quickslice": (
         "(local cur = modPanel.getCurrentObject();"
         "if classOf cur == Editable_Poly or classOf cur == Edit_Poly do cur.ToggleCommandMode #QuickSlice)"
@@ -909,6 +1041,11 @@ _BUILTIN_MAXSCRIPTS: dict[str, str] = {
         "(max modify mode; local cur = modPanel.getCurrentObject();"
         "local tgt = if classOf cur == Edit_Spline then cur else (if selection.count > 0 then selection[1] else undefined);"
         "if tgt != undefined do splineOps.startInsert tgt)"
+    ),
+    "spline_create_line": (
+        "(max modify mode; local cur = modPanel.getCurrentObject();"
+        "local tgt = if classOf cur == Edit_Spline then cur else (if selection.count > 0 then selection[1] else undefined);"
+        "if tgt != undefined do splineOps.startCreateLine tgt)"
     ),
     "spline_weld": (
         '(undo "MaxHotbox: Spline Weld" on (max modify mode; local cur = modPanel.getCurrentObject();'
@@ -1078,10 +1215,13 @@ _BUILTIN_MAXSCRIPTS: dict[str, str] = {
     "hide_unselected": '(undo "MaxHotbox: Hide Unselected" on (if selection.count > 0 do (local selArr = selection as array; for o in objects where (findItem selArr o == 0) do hide o)))',
     "unhide_all": '(undo "MaxHotbox: Unhide All" on (unhide objects))',
     "freeze_selected": '(undo "MaxHotbox: Freeze Selected" on (if selection.count > 0 do freeze selection))',
+    "freeze_unselected": '(undo "MaxHotbox: Freeze Unselected" on (if selection.count > 0 do (local selArr = selection as array; for o in objects where (findItem selArr o == 0) do freeze o)))',
     "unfreeze_all": '(undo "MaxHotbox: Unfreeze All" on (unfreeze objects))',
     "toggle_xray": '(undo "MaxHotbox: Toggle X-Ray" on (for o in selection do o.xray = not o.xray))',
     "toggle_backface_cull": '(undo "MaxHotbox: Backface Cull" on (for o in selection do o.backfacecull = not o.backfacecull))',
-    # ------------------------------------------------------ Transform & Pivot
+    "object_properties": '(actionMan.executeAction 0 "40022")',
+    "tool_measure_distance": '(try (macros.run "Tools" "two_point_dist") catch ())',
+    # --------------------------------- Transform, Coordsys, Center, Align, Snap
     "center_pivot": '(undo "MaxHotbox: Center Pivot" on (if selection.count > 0 do CenterPivot selection))',
     "pivot_to_bottom": (
         '(undo "MaxHotbox: Pivot to Bottom" on ('
@@ -1098,15 +1238,58 @@ _BUILTIN_MAXSCRIPTS: dict[str, str] = {
     "toggle_pivot_only": (
         "(if maxOps.pivotMode == #pivotOnly then maxOps.pivotMode = #none else maxOps.pivotMode = #pivotOnly)"
     ),
+    "working_pivot_use": "(WorkingPivot.UseMode = not WorkingPivot.UseMode; redrawViews())",
+    "working_pivot_edit": "(WorkingPivot.EditMode = not WorkingPivot.EditMode; redrawViews())",
+    "working_pivot_reset": "(WorkingPivot.resetPivot(); redrawViews())",
     "coordsys_local": "(toolMode.coordsys #local)",
+    "coordsys_local_aligned": "(toolMode.coordsys #Local_Aligned)",
     "coordsys_world": "(toolMode.coordsys #world)",
+    "coordsys_parent": "(toolMode.coordsys #parent)",
     "coordsys_view": "(toolMode.coordsys #view)",
+    "coordsys_screen": "(toolMode.coordsys #screen)",
+    "coordsys_working": "(toolMode.coordsys #Working_pivot)",
     "coordsys_gimbal": "(toolMode.coordsys #gimbal)",
+    "coordsys_grid": "(toolMode.coordsys #Grid)",
     "gizmo_center_pivot": "(toolMode.pivotCenter())",
     "gizmo_center_selection": "(toolMode.selectionCenter())",
     "gizmo_center_transform": "(toolMode.transformCenter())",
+    "transform_to_zero": (
+        '(undo "MaxHotbox: Transform to Zero" on ('
+        'if selection.count > 0 do try (macros.run "Animation Tools" "TransformToZero") catch ()))'
+    ),
+    "rotation_to_zero": (
+        '(undo "MaxHotbox: Rotation to Zero" on ('
+        'if selection.count > 0 do try (macros.run "Animation Tools" "RotationToZero") catch ()))'
+    ),
+    "freeze_transform": (
+        '(undo "MaxHotbox: Freeze Transform" on ('
+        'if selection.count > 0 do try (macros.run "Animation Tools" "FreezeTransform") catch ()))'
+    ),
+    "freeze_rotation": (
+        '(undo "MaxHotbox: Freeze Rotation" on ('
+        'if selection.count > 0 do try (macros.run "Animation Tools" "FreezeRotation") catch ()))'
+    ),
+    "pose_set_pref_angles": '(try (actionMan.executeAction 258477000 "4") catch ())',
+    "pose_assume_pref_angles": '(try (actionMan.executeAction 258477000 "5") catch ())',
+    "pose_set_skin_pose": '(if selection.count > 0 do try (macros.run "Characters" "SetSkinPose") catch ())',
+    "pose_assume_skin_pose": '(if selection.count > 0 do try (macros.run "Characters" "AssumeSkinPose") catch ())',
+    "align_tool": '(actionMan.executeAction 0 "40113")',
+    "align_normal": '(actionMan.executeAction 0 "40211")',
+    "align_place_highlight": '(actionMan.executeAction 0 "40219")',
+    "align_camera": '(actionMan.executeAction 0 "413")',
+    "align_to_view": '(undo "MaxHotbox: Align to View" on (try (macros.run "Ribbon - Modeling" "AlignToView") catch ()))',
     "toggle_snap": "(snapMode.active = not snapMode.active)",
     "toggle_angle_snap": "(max angle snap toggle)",
+    "snap_toggle_grid": '(actionMan.executeAction 1259304063 "40000")',
+    "snap_toggle_pivot": '(actionMan.executeAction 1259304063 "40001")',
+    "snap_toggle_vertex": '(actionMan.executeAction 1259304063 "40002")',
+    "snap_toggle_endpoint": '(actionMan.executeAction 1259304063 "40003")',
+    "snap_toggle_midpoint": '(actionMan.executeAction 1259304063 "40004")',
+    "snap_toggle_edge": '(actionMan.executeAction 1259304063 "40005")',
+    "snap_toggle_face": '(actionMan.executeAction 1259304063 "40006")',
+    "snap_toggle_axis_constraints": '(actionMan.executeAction 0 "40904")',
+    "snap_toggle_frozen": '(actionMan.executeAction 0 "40905")',
+    "snap_grid_settings": '(actionMan.executeAction 0 "40024")',
     "tool_move": "(max move)",
     "tool_rotate": "(max rotate)",
     "tool_scale": "(max scale)",
@@ -1169,6 +1352,7 @@ _BUILTIN_MAXSCRIPTS: dict[str, str] = {
     "create_point_helper": '(undo "MaxHotbox: Point Helper" on (select (Point size:20 cross:on box:on pos:[0,0,0])))',
     "create_dummy_helper": '(undo "MaxHotbox: Dummy Helper" on (select (Dummy boxsize:[20,20,20] pos:[0,0,0])))',
     "create_grid_helper": "(startObjectCreation Grid)",
+    "create_biped": "(startObjectCreation bipedSystem)",
 }
 
 
